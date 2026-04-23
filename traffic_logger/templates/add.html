@@ -2,45 +2,35 @@
 {% block title %}Add Violation — Traffic Logger{% endblock %}
 
 {% block content %}
-<!-- Page header -->
-<div class="page-header d-flex align-items-center gap-3 mb-4 animate-fadeup">
-  <div class="page-icon-wrap">
-    <i class="bi bi-plus-circle-fill"></i>
-  </div>
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-4 animate-fadeup">
+  <div class="page-icon-wrap"><i class="bi bi-plus-circle-fill"></i></div>
   <div>
     <h1 class="page-title mb-0">Log New Violation</h1>
-    <p class="text-muted mb-0 small">Fill in the details below to record a traffic violation</p>
+    <p class="text-muted mb-0 small">Fill in the details to record a traffic violation</p>
   </div>
 </div>
 
-<div class="row">
-  <div class="col-12 col-lg-8 col-xl-7">
-    <div class="card glass-card animate-fadeup" style="animation-delay: 0.05s;">
+<div class="row g-4">
+  <!-- ── Form ──────────────────────────────────────────────────────── -->
+  <div class="col-12 col-lg-8">
+    <div class="glass-card animate-fadeup" style="animation-delay:.05s">
       <div class="card-body p-4 p-md-5">
         <form method="POST" action="{{ url_for('main.add_violation') }}" novalidate id="addForm">
 
-          <!-- Row 1: Vehicle Number + Violation Type -->
           <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label for="vehicle_number" class="form-label fw-semibold">
-                <i class="bi bi-car-front me-1 text-primary"></i>Vehicle Number
+              <label for="vehicle_number" class="form-label">
+                <i class="bi bi-car-front me-1"></i>Vehicle Number
               </label>
-              <input
-                type="text"
-                class="form-control form-control-lg"
-                id="vehicle_number"
-                name="vehicle_number"
-                placeholder="e.g. MH12AB1234"
-                required
-                maxlength="20"
-                style="text-transform: uppercase;"
-              />
-              <div class="form-text">Enter the vehicle registration number</div>
+              <input type="text" class="form-control form-control-lg"
+                     id="vehicle_number" name="vehicle_number"
+                     placeholder="e.g. MH12AB1234" required maxlength="20"
+                     style="text-transform:uppercase; font-family:'JetBrains Mono',monospace; font-weight:600; letter-spacing:.04em;"/>
             </div>
-
             <div class="col-md-6">
-              <label for="violation_type" class="form-label fw-semibold">
-                <i class="bi bi-exclamation-triangle me-1 text-warning"></i>Violation Type
+              <label for="violation_type" class="form-label">
+                <i class="bi bi-exclamation-triangle me-1"></i>Violation Type
               </label>
               <select class="form-select form-select-lg" id="violation_type" name="violation_type" required>
                 <option value="" disabled selected>— Select Violation —</option>
@@ -51,108 +41,79 @@
             </div>
           </div>
 
-          <!-- Row 2: Location -->
           <div class="mb-3">
-            <label for="location" class="form-label fw-semibold">
-              <i class="bi bi-geo-alt me-1 text-danger"></i>Location
-            </label>
-            <input
-              type="text"
-              class="form-control form-control-lg"
-              id="location"
-              name="location"
-              placeholder="e.g. MG Road Junction, Pune"
-              required
-              maxlength="200"
-            />
-            <div class="form-text">Street name, landmark, or intersection</div>
+            <label for="location" class="form-label"><i class="bi bi-geo-alt me-1"></i>Location</label>
+            <input type="text" class="form-control form-control-lg"
+                   id="location" name="location"
+                   placeholder="e.g. MG Road Junction, Pune" required maxlength="200"/>
           </div>
 
-          <!-- Row 3: Date + Fine Amount -->
           <div class="row g-3 mb-4">
             <div class="col-md-6">
-              <label for="violation_date" class="form-label fw-semibold">
-                <i class="bi bi-calendar-event me-1 text-info"></i>Date of Violation
+              <label for="violation_date" class="form-label">
+                <i class="bi bi-calendar-event me-1"></i>Date of Violation
               </label>
-              <input
-                type="date"
-                class="form-control form-control-lg"
-                id="violation_date"
-                name="violation_date"
-                value="{{ today }}"
-                max="{{ today }}"
-                required
-              />
+              <input type="date" class="form-control form-control-lg"
+                     id="violation_date" name="violation_date"
+                     value="{{ today }}" max="{{ today }}" required/>
             </div>
-
             <div class="col-md-6">
-              <label for="fine_amount" class="form-label fw-semibold">
-                <i class="bi bi-currency-rupee me-1 text-success"></i>Fine Amount (₹)
+              <label for="fine_amount" class="form-label">
+                <i class="bi bi-currency-rupee me-1"></i>Fine Amount (₹)
               </label>
               <div class="input-group input-group-lg">
                 <span class="input-group-text">₹</span>
-                <input
-                  type="number"
-                  class="form-control"
-                  id="fine_amount"
-                  name="fine_amount"
-                  placeholder="500"
-                  min="1"
-                  step="0.01"
-                  required
-                />
+                <input type="number" class="form-control" id="fine_amount" name="fine_amount"
+                       placeholder="500" min="1" step="1" required/>
               </div>
             </div>
           </div>
 
-          <!-- Status badge preview -->
-          <div class="mb-4 p-3 rounded-3" style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);">
-            <small class="text-muted d-flex align-items-center gap-2">
-              <i class="bi bi-info-circle text-primary"></i>
-              New violations are automatically logged with status
-              <span class="badge bg-danger ms-1">Unpaid</span>
+          <!-- Status info -->
+          <div class="d-flex align-items-center gap-2 mb-4 p-3 rounded-3"
+               style="background:rgba(248,113,113,.08); border:1px solid rgba(248,113,113,.18)">
+            <i class="bi bi-info-circle" style="color:var(--primary)"></i>
+            <small class="text-muted">New violations are logged as
+              <span class="badge status-unpaid ms-1">Unpaid</span> by default
             </small>
           </div>
 
-          <!-- Submit buttons -->
           <div class="d-flex gap-2 flex-wrap">
-            <button type="submit" class="btn btn-primary btn-lg px-5 fw-semibold">
-              <i class="bi bi-save me-2"></i>Log Violation &amp; Generate QR
+            <button type="submit" class="btn btn-primary btn-lg px-5 fw-bold">
+              <i class="bi bi-qr-code me-2"></i>Log &amp; Generate QR
             </button>
             <a href="{{ url_for('main.history') }}" class="btn btn-outline-secondary btn-lg">
               <i class="bi bi-arrow-left me-1"></i>Cancel
             </a>
           </div>
-
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Right: Tips panel -->
-  <div class="col-12 col-lg-4 col-xl-5 mt-4 mt-lg-0">
-    <div class="card glass-card h-100 animate-fadeup" style="animation-delay: 0.1s;">
+  <!-- ── Tips panel ─────────────────────────────────────────────────── -->
+  <div class="col-12 col-lg-4">
+    <div class="glass-card h-100 animate-fadeup" style="animation-delay:.1s">
       <div class="card-body p-4">
         <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
-          <i class="bi bi-lightbulb-fill text-warning"></i>Quick Tips
+          <i class="bi bi-lightbulb-fill" style="color:var(--warning)"></i>Quick Tips
         </h6>
-        <ul class="list-unstyled tip-list">
-          <li><i class="bi bi-check2-circle text-success me-2"></i>Vehicle numbers are auto-uppercased</li>
-          <li><i class="bi bi-check2-circle text-success me-2"></i>Date defaults to today — change if needed</li>
-          <li><i class="bi bi-check2-circle text-success me-2"></i>A QR code is auto-generated after saving</li>
-          <li><i class="bi bi-check2-circle text-success me-2"></i>Citizens can scan QR to check status online</li>
-          <li><i class="bi bi-check2-circle text-success me-2"></i>Use the History page to mark violations paid</li>
+        <ul class="list-unstyled tip-list mb-4">
+          <li><i class="bi bi-check2-circle"></i>Vehicle numbers are auto-uppercased</li>
+          <li><i class="bi bi-check2-circle"></i>Date defaults to today</li>
+          <li><i class="bi bi-check2-circle"></i>QR code is auto-generated on save</li>
+          <li><i class="bi bi-check2-circle"></i>Citizens scan QR to check status</li>
+          <li><i class="bi bi-check2-circle"></i>Mark violations paid from History</li>
         </ul>
 
-        <hr class="my-3" />
-
+        <hr style="border-color:var(--border)"/>
         <h6 class="fw-bold mb-3">Common Fine Amounts</h6>
         <div class="d-flex flex-wrap gap-2">
-          <span class="badge fine-badge" onclick="setFine(500)">₹500 — No Helmet</span>
-          <span class="badge fine-badge" onclick="setFine(1000)">₹1000 — Red Light</span>
-          <span class="badge fine-badge" onclick="setFine(2000)">₹2000 — Speeding</span>
-          <span class="badge fine-badge" onclick="setFine(5000)">₹5000 — Drunk Driving</span>
-          <span class="badge fine-badge" onclick="setFine(10000)">₹10000 — No License</span>
+          <span class="fine-badge" onclick="setFine(500)">₹500 — Helmet</span>
+          <span class="fine-badge" onclick="setFine(1000)">₹1,000 — Red Light</span>
+          <span class="fine-badge" onclick="setFine(2000)">₹2,000 — Speeding</span>
+          <span class="fine-badge" onclick="setFine(5000)">₹5,000 — Drunk Driving</span>
+          <span class="fine-badge" onclick="setFine(10000)">₹10,000 — No License</span>
         </div>
       </div>
     </div>
@@ -162,31 +123,24 @@
 
 {% block scripts %}
 <script>
-  // Auto-uppercase vehicle number as user types
-  document.getElementById('vehicle_number').addEventListener('input', function () {
+  document.getElementById('vehicle_number').addEventListener('input', function() {
     const pos = this.selectionStart;
     this.value = this.value.toUpperCase();
     this.setSelectionRange(pos, pos);
   });
 
-  // Click a fine badge to fill the fine amount field
   function setFine(amount) {
     document.getElementById('fine_amount').value = amount;
+    document.getElementById('fine_amount').classList.add('is-valid');
   }
 
-  // Client-side validation feedback
-  document.getElementById('addForm').addEventListener('submit', function (e) {
-    const inputs = this.querySelectorAll('[required]');
-    let valid = true;
-    inputs.forEach(input => {
-      if (!input.value.trim()) {
-        input.classList.add('is-invalid');
-        valid = false;
-      } else {
-        input.classList.remove('is-invalid');
-      }
+  document.getElementById('addForm').addEventListener('submit', function(e) {
+    let ok = true;
+    this.querySelectorAll('[required]').forEach(el => {
+      if (!el.value.trim()) { el.classList.add('is-invalid'); ok = false; }
+      else el.classList.remove('is-invalid');
     });
-    if (!valid) e.preventDefault();
+    if (!ok) e.preventDefault();
   });
 </script>
 {% endblock %}

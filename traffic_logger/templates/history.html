@@ -3,250 +3,220 @@
 
 {% block content %}
 <!-- Page header -->
-<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 animate-fadeup">
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 animate-fadeup">
   <div class="d-flex align-items-center gap-3">
-    <div class="page-icon-wrap">
-      <i class="bi bi-clock-history"></i>
-    </div>
+    <div class="page-icon-wrap"><i class="bi bi-clock-history"></i></div>
     <div>
       <h1 class="page-title mb-0">Violation History</h1>
-      <p class="text-muted mb-0 small">
-        {% if violations %}{{ violations|length }} record(s) found{% else %}No violations logged yet{% endif %}
-      </p>
+      <p class="text-muted mb-0 small">{{ violations|length }} record(s) found</p>
     </div>
   </div>
-  <a href="{{ url_for('main.add_violation') }}" class="btn btn-primary fw-semibold">
-    <i class="bi bi-plus-circle me-2"></i>Add New
+  <a href="{{ url_for('main.add_violation') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-2"></i>Add New Violation
   </a>
 </div>
 
-<!-- ══ SEARCH & FILTER PANEL ════════════════════════════════════════════════ -->
-<div class="card glass-card mb-4 animate-fadeup" style="animation-delay: 0.05s;">
+<!-- ── Stat Cards ─────────────────────────────────────────────────────── -->
+{% set all_v = violations %}
+{% set total_fine = namespace(v=0) %}
+{% set paid_count = namespace(v=0) %}
+{% set unpaid_count = namespace(v=0) %}
+{% for v in violations %}
+  {% set total_fine.v = total_fine.v + v.fine_amount %}
+  {% if v.status == 'Paid' %}{% set paid_count.v = paid_count.v + 1 %}
+  {% else %}{% set unpaid_count.v = unpaid_count.v + 1 %}{% endif %}
+{% endfor %}
+
+<div class="row g-3 mb-4 animate-fadeup" style="animation-delay:.05s">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-primary"><i class="bi bi-list-ul"></i></div>
+      <div>
+        <div class="stat-value">{{ violations|length }}</div>
+        <div class="stat-label">Total Records</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-success"><i class="bi bi-check-circle"></i></div>
+      <div>
+        <div class="stat-value" style="color:var(--success)">{{ paid_count.v }}</div>
+        <div class="stat-label">Paid</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-danger"><i class="bi bi-clock"></i></div>
+      <div>
+        <div class="stat-value" style="color:var(--danger)">{{ unpaid_count.v }}</div>
+        <div class="stat-label">Unpaid</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon stat-icon-warning"><i class="bi bi-currency-rupee"></i></div>
+      <div>
+        <div class="stat-value" style="color:var(--warning)">₹{{ "%.0f"|format(total_fine.v) }}</div>
+        <div class="stat-label">Total Fines</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Search & Filter ────────────────────────────────────────────────── -->
+<div class="glass-card mb-4 animate-fadeup" style="animation-delay:.1s">
   <div class="card-body p-3 p-md-4">
-    <form method="GET" action="{{ url_for('main.history') }}" id="filterForm">
+    <form method="GET" action="{{ url_for('main.history') }}">
       <div class="row g-2 align-items-end">
-
-        <!-- Search by vehicle number -->
         <div class="col-12 col-sm-6 col-lg-3">
-          <label class="form-label fw-semibold small mb-1">
-            <i class="bi bi-search me-1 text-primary"></i>Vehicle Number
-          </label>
-          <input
-            type="text"
-            class="form-control"
-            name="vehicle"
-            placeholder="e.g. MH12AB1234"
-            value="{{ search_vehicle }}"
-            style="text-transform: uppercase;"
-          />
+          <label class="form-label"><i class="bi bi-search me-1"></i>Vehicle Number</label>
+          <input type="text" class="form-control" name="vehicle"
+                 placeholder="e.g. MH12AB1234" value="{{ search_vehicle }}"
+                 style="text-transform:uppercase"/>
         </div>
-
-        <!-- Filter by status -->
         <div class="col-12 col-sm-6 col-lg-2">
-          <label class="form-label fw-semibold small mb-1">
-            <i class="bi bi-funnel me-1 text-primary"></i>Status
-          </label>
+          <label class="form-label"><i class="bi bi-funnel me-1"></i>Status</label>
           <select class="form-select" name="status">
-            <option value="">All Statuses</option>
-            <option value="Unpaid" {% if filter_status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
-            <option value="Paid"   {% if filter_status == 'Paid'   %}selected{% endif %}>Paid</option>
+            <option value="">All</option>
+            <option value="Unpaid" {% if filter_status=='Unpaid' %}selected{% endif %}>Unpaid</option>
+            <option value="Paid"   {% if filter_status=='Paid'   %}selected{% endif %}>Paid</option>
           </select>
         </div>
-
-        <!-- Filter by violation type -->
         <div class="col-12 col-sm-6 col-lg-3">
-          <label class="form-label fw-semibold small mb-1">
-            <i class="bi bi-tag me-1 text-primary"></i>Violation Type
-          </label>
+          <label class="form-label"><i class="bi bi-tag me-1"></i>Violation Type</label>
           <select class="form-select" name="violation_type">
             <option value="">All Types</option>
             {% for vtype in violation_types %}
-            <option value="{{ vtype }}" {% if filter_type == vtype %}selected{% endif %}>{{ vtype }}</option>
+            <option value="{{ vtype }}" {% if filter_type==vtype %}selected{% endif %}>{{ vtype }}</option>
             {% endfor %}
           </select>
         </div>
-
-        <!-- Filter by date -->
         <div class="col-12 col-sm-6 col-lg-2">
-          <label class="form-label fw-semibold small mb-1">
-            <i class="bi bi-calendar me-1 text-primary"></i>Date
-          </label>
-          <input type="date" class="form-control" name="date" value="{{ filter_date }}" />
+          <label class="form-label"><i class="bi bi-calendar me-1"></i>Date</label>
+          <input type="date" class="form-control" name="date" value="{{ filter_date }}"/>
         </div>
-
-        <!-- Action buttons -->
         <div class="col-12 col-lg-2">
           <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary w-100">
-              <i class="bi bi-search me-1"></i>Filter
-            </button>
-            <a href="{{ url_for('main.history') }}" class="btn btn-outline-secondary" title="Clear filters">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Filter</button>
+            <a href="{{ url_for('main.history') }}" class="btn btn-outline-secondary" title="Clear">
               <i class="bi bi-x-lg"></i>
             </a>
           </div>
         </div>
-
       </div>
     </form>
   </div>
 </div>
 
-<!-- ══ VIOLATIONS TABLE ══════════════════════════════════════════════════════ -->
+<!-- ── Table ──────────────────────────────────────────────────────────── -->
 {% if violations %}
-<div class="card glass-card animate-fadeup" style="animation-delay: 0.1s;">
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-hover violations-table mb-0">
-        <thead>
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col"><i class="bi bi-car-front me-1"></i>Vehicle</th>
-            <th scope="col"><i class="bi bi-exclamation-triangle me-1"></i>Violation</th>
-            <th scope="col"><i class="bi bi-geo-alt me-1"></i>Location</th>
-            <th scope="col"><i class="bi bi-calendar me-1"></i>Date</th>
-            <th scope="col"><i class="bi bi-currency-rupee me-1"></i>Fine</th>
-            <th scope="col"><i class="bi bi-circle me-1"></i>Status</th>
-            <th scope="col" class="text-center"><i class="bi bi-qr-code me-1"></i>QR</th>
-            <th scope="col" class="text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for v in violations %}
-          <tr class="violation-row" data-status="{{ v.status }}">
-            <!-- ID -->
-            <td class="fw-semibold text-muted small">#{{ v.id }}</td>
-
-            <!-- Vehicle number -->
-            <td>
-              <span class="vehicle-badge">{{ v.vehicle_number }}</span>
-            </td>
-
-            <!-- Violation type -->
-            <td>
-              <span class="violation-type-badge">{{ v.violation_type }}</span>
-            </td>
-
-            <!-- Location (truncated with tooltip) -->
-            <td>
-              <span class="location-text" title="{{ v.location }}">
-                <i class="bi bi-geo-alt-fill text-danger me-1 small"></i>
-                {{ v.location | truncate(35) }}
-              </span>
-            </td>
-
-            <!-- Date -->
-            <td class="text-nowrap small">{{ v.violation_date.strftime('%d %b %Y') }}</td>
-
-            <!-- Fine amount -->
-            <td class="fw-semibold text-success">₹{{ "%.0f"|format(v.fine_amount) }}</td>
-
-            <!-- Status badge -->
-            <td>
-              {% if v.status == 'Paid' %}
-              <span class="badge status-paid"><i class="bi bi-check-circle me-1"></i>Paid</span>
-              {% else %}
-              <span class="badge status-unpaid"><i class="bi bi-clock me-1"></i>Unpaid</span>
-              {% endif %}
-            </td>
-
-            <!-- QR Code preview (popover) -->
-            <td class="text-center">
-              {% if v.qr_code_path %}
-              <img
-                src="{{ url_for('static', filename=v.qr_code_path) }}"
-                alt="QR Code for violation #{{ v.id }}"
-                class="qr-thumb"
-                data-bs-toggle="popover"
-                data-bs-trigger="hover focus"
-                data-bs-html="true"
-                data-bs-content="<img src='{{ url_for('static', filename=v.qr_code_path) }}' width='160' />"
-                data-bs-title="Scan QR Code"
-                tabindex="0"
-              />
-              {% else %}
-              <span class="text-muted small">—</span>
-              {% endif %}
-            </td>
-
-            <!-- Actions column -->
-            <td class="text-center text-nowrap">
-              <!-- View public status page -->
-              <a
-                href="{{ url_for('main.status_page', violation_id=v.id) }}"
-                class="btn btn-sm btn-outline-info me-1"
-                target="_blank"
-                title="View Status Page"
-              >
-                <i class="bi bi-eye"></i>
-              </a>
-
-              <!-- Mark as Paid (only if currently Unpaid) -->
-              {% if v.status == 'Unpaid' %}
-              <button
-                class="btn btn-sm btn-success mark-paid-btn"
-                data-id="{{ v.id }}"
-                data-vehicle="{{ v.vehicle_number }}"
-                title="Mark as Paid"
-              >
-                <i class="bi bi-check-lg"></i>
-              </button>
-              {% else %}
-              <button class="btn btn-sm btn-outline-secondary" disabled title="Already Paid">
-                <i class="bi bi-check-all"></i>
-              </button>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+<div class="glass-card animate-fadeup" style="animation-delay:.15s">
+  <div class="table-responsive">
+    <table class="violations-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th><i class="bi bi-car-front me-1"></i>Vehicle</th>
+          <th><i class="bi bi-exclamation-triangle me-1"></i>Violation</th>
+          <th><i class="bi bi-geo-alt me-1"></i>Location</th>
+          <th><i class="bi bi-calendar me-1"></i>Date</th>
+          <th><i class="bi bi-currency-rupee me-1"></i>Fine</th>
+          <th><i class="bi bi-circle me-1"></i>Status</th>
+          <th class="text-center"><i class="bi bi-qr-code me-1"></i>QR</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in violations %}
+        <tr>
+          <td><span class="text-muted small">#{{ v.id }}</span></td>
+          <td><span class="vehicle-badge">{{ v.vehicle_number }}</span></td>
+          <td><span class="violation-type-badge">{{ v.violation_type }}</span></td>
+          <td>
+            <span class="location-text" title="{{ v.location }}">
+              <i class="bi bi-geo-alt-fill text-danger me-1 small"></i>{{ v.location | truncate(32) }}
+            </span>
+          </td>
+          <td class="text-nowrap small text-muted">{{ v.violation_date.strftime('%d %b %Y') }}</td>
+          <td class="fw-bold" style="color:var(--success)">₹{{ "%.0f"|format(v.fine_amount) }}</td>
+          <td>
+            {% if v.status == 'Paid' %}
+            <span class="badge status-paid"><i class="bi bi-check-circle me-1"></i>Paid</span>
+            {% else %}
+            <span class="badge status-unpaid"><i class="bi bi-clock me-1"></i>Unpaid</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if v.qr_code_path %}
+            <img src="{{ url_for('static', filename=v.qr_code_path) }}"
+                 alt="QR #{{ v.id }}" class="qr-thumb"
+                 data-bs-toggle="popover" data-bs-trigger="hover focus"
+                 data-bs-html="true"
+                 data-bs-content="<img src='{{ url_for('static', filename=v.qr_code_path) }}' width='155'/>"
+                 data-bs-title="Scan QR Code" tabindex="0"/>
+            {% else %}<span class="text-muted small">—</span>{% endif %}
+          </td>
+          <td class="text-center text-nowrap">
+            <a href="{{ url_for('main.status_page', violation_id=v.id) }}"
+               class="btn btn-sm btn-outline-info me-1" target="_blank" title="View Status">
+              <i class="bi bi-eye"></i>
+            </a>
+            {% if v.status == 'Unpaid' %}
+            <button class="btn btn-sm btn-success mark-paid-btn"
+                    data-id="{{ v.id }}" data-vehicle="{{ v.vehicle_number }}"
+                    title="Mark as Paid">
+              <i class="bi bi-check-lg"></i>
+            </button>
+            {% else %}
+            <button class="btn btn-sm btn-outline-secondary" disabled title="Already Paid">
+              <i class="bi bi-check-all"></i>
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 </div>
 
 {% else %}
-<!-- Empty state -->
-<div class="card glass-card text-center py-5 animate-fadeup" style="animation-delay: 0.1s;">
+<div class="glass-card text-center py-5 animate-fadeup" style="animation-delay:.15s">
   <div class="card-body">
     <div class="empty-icon mb-3"><i class="bi bi-inbox"></i></div>
     <h5 class="fw-bold">No Violations Found</h5>
-    <p class="text-muted">
+    <p class="text-muted mb-3">
       {% if search_vehicle or filter_status or filter_type or filter_date %}
-        No records match your current filters. <a href="{{ url_for('main.history') }}">Clear all filters</a>.
-      {% else %}
-        No violations have been logged yet.
-      {% endif %}
+        No records match your filters. <a href="{{ url_for('main.history') }}">Clear all</a>
+      {% else %}No violations logged yet.{% endif %}
     </p>
-    <a href="{{ url_for('main.add_violation') }}" class="btn btn-primary mt-2">
+    <a href="{{ url_for('main.add_violation') }}" class="btn btn-primary">
       <i class="bi bi-plus-circle me-2"></i>Log First Violation
     </a>
   </div>
 </div>
 {% endif %}
 
-<!-- ══ MARK AS PAID CONFIRMATION MODAL ══════════════════════════════════════ -->
-<div class="modal fade" id="paidModal" tabindex="-1" aria-labelledby="paidModalLabel" aria-hidden="true">
+<!-- Confirm Paid Modal -->
+<div class="modal fade" id="paidModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content glass-card border-0">
+    <div class="modal-content">
       <div class="modal-header border-0 pb-0">
-        <h5 class="modal-title fw-bold" id="paidModalLabel">
+        <h5 class="modal-title fw-bold">
           <i class="bi bi-check-circle-fill text-success me-2"></i>Confirm Payment
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <p class="mb-0">
-          Are you sure you want to mark violation for vehicle
-          <strong id="modalVehicle" class="text-primary"></strong> as
-          <span class="badge bg-success">Paid</span>?
-        </p>
+        <p class="mb-0">Mark violation for <strong id="modalVehicle" class="text-primary"></strong> as
+        <span class="badge status-paid ms-1">Paid</span>?</p>
         <p class="text-muted small mt-2 mb-0">This action cannot be undone.</p>
       </div>
       <div class="modal-footer border-0 pt-0">
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-          <i class="bi bi-x me-1"></i>Cancel
-        </button>
-        <!-- Hidden form to POST the mark-paid request -->
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
         <form id="paidForm" method="POST">
           <button type="submit" class="btn btn-success fw-semibold">
             <i class="bi bi-check-lg me-1"></i>Yes, Mark as Paid
@@ -260,28 +230,17 @@
 
 {% block scripts %}
 <script>
-  // Initialize Bootstrap popovers (QR hover preview)
-  document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => {
-    new bootstrap.Popover(el, { container: 'body' });
-  });
+  document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => new bootstrap.Popover(el, {container:'body'}));
 
-  // Wire up "Mark as Paid" buttons to the confirmation modal
   document.querySelectorAll('.mark-paid-btn').forEach(btn => {
-    btn.addEventListener('click', function () {
-      const id = this.dataset.id;
-      const vehicle = this.dataset.vehicle;
-
-      // Set dynamic values in the modal
-      document.getElementById('modalVehicle').textContent = vehicle;
-      document.getElementById('paidForm').action = `/mark_paid/${id}`;
-
-      // Show modal
+    btn.addEventListener('click', function() {
+      document.getElementById('modalVehicle').textContent = this.dataset.vehicle;
+      document.getElementById('paidForm').action = `/mark_paid/${this.dataset.id}`;
       new bootstrap.Modal(document.getElementById('paidModal')).show();
     });
   });
 
-  // Auto-uppercase vehicle filter input
-  document.querySelector('input[name="vehicle"]').addEventListener('input', function () {
+  document.querySelector('input[name="vehicle"]')?.addEventListener('input', function() {
     this.value = this.value.toUpperCase();
   });
 </script>
