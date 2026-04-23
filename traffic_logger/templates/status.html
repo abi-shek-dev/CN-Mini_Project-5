@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Violation #{{ violation.id }} Status — Traffic Logger{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+
+    <!-- Public notice banner -->
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4 animate-fadeup" role="alert">
+      <i class="bi bi-info-circle-fill fs-5"></i>
+      <span>This is a <strong>public status page</strong>. Scan the QR code or share this link to check violation status.</span>
+    </div>
+
+    <!-- Main status card -->
+    <div class="card glass-card animate-fadeup" style="animation-delay: 0.05s;">
+
+      <!-- Card header with status color -->
+      <div class="card-header status-header {% if violation.status == 'Paid' %}status-header-paid{% else %}status-header-unpaid{% endif %} border-0 p-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <i class="bi bi-shield-fill-check fs-4"></i>
+              <span class="small fw-semibold text-uppercase tracking-wide opacity-75">Traffic Violation Notice</span>
+            </div>
+            <h1 class="status-vehicle-number mb-0">{{ violation.vehicle_number }}</h1>
+          </div>
+          <!-- Big status badge -->
+          {% if violation.status == 'Paid' %}
+          <div class="status-badge-big status-badge-paid">
+            <i class="bi bi-check-circle-fill me-2"></i>PAID
+          </div>
+          {% else %}
+          <div class="status-badge-big status-badge-unpaid">
+            <i class="bi bi-clock-fill me-2"></i>UNPAID
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Card body with violation details -->
+      <div class="card-body p-4">
+
+        <!-- Details grid -->
+        <div class="status-details-grid">
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-hash me-1"></i>Violation ID</span>
+            <span class="detail-value">#{{ violation.id }}</span>
+          </div>
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-exclamation-triangle me-1"></i>Violation Type</span>
+            <span class="detail-value">
+              <span class="violation-type-badge">{{ violation.violation_type }}</span>
+            </span>
+          </div>
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-geo-alt me-1"></i>Location</span>
+            <span class="detail-value">{{ violation.location }}</span>
+          </div>
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-calendar-event me-1"></i>Date of Violation</span>
+            <span class="detail-value">{{ violation.violation_date.strftime('%A, %d %B %Y') }}</span>
+          </div>
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-currency-rupee me-1"></i>Fine Amount</span>
+            <span class="detail-value fw-bold text-danger fs-5">₹{{ "%.0f"|format(violation.fine_amount) }}</span>
+          </div>
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-circle me-1"></i>Payment Status</span>
+            <span class="detail-value">
+              {% if violation.status == 'Paid' %}
+              <span class="badge status-paid fs-6 px-3 py-2">
+                <i class="bi bi-check-circle me-1"></i>Paid — No action required
+              </span>
+              {% else %}
+              <span class="badge status-unpaid fs-6 px-3 py-2">
+                <i class="bi bi-clock me-1"></i>Unpaid — Fine pending
+              </span>
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="status-detail-item">
+            <span class="detail-label"><i class="bi bi-clock me-1"></i>Logged On</span>
+            <span class="detail-value text-muted small">{{ violation.created_at.strftime('%d %b %Y at %I:%M %p') }}</span>
+          </div>
+
+        </div>
+
+        <!-- QR code display -->
+        {% if violation.qr_code_path %}
+        <hr class="my-4" />
+        <div class="text-center">
+          <p class="text-muted small mb-2">
+            <i class="bi bi-qr-code me-1"></i>Scan this QR code to share this status page
+          </p>
+          <img
+            src="{{ url_for('static', filename=violation.qr_code_path) }}"
+            alt="QR Code for Violation #{{ violation.id }}"
+            class="qr-status-img"
+          />
+          <div class="mt-2">
+            <small class="text-muted">Violation ID: <strong>#{{ violation.id }}</strong></small>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Card footer -->
+      <div class="card-footer border-0 p-4 pt-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="text-muted small">
+          <i class="bi bi-shield-fill-check me-1 text-primary"></i>
+          Issued by Smart Traffic Violation Logger
+        </span>
+        {% if session.get('officer_id') %}
+        <a href="{{ url_for('main.history') }}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-arrow-left me-1"></i>Back to History
+        </a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-person me-1"></i>Officer Login
+        </a>
+        {% endif %}
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}
